@@ -1,10 +1,15 @@
-# Sentiment API (FastAPI + LangChain + Ollama)
+# Sentiment Analysis API (FastAPI + LangChain + Ollama + Docker)
 
-This repository provides a starter Sentiment Analysis HTTP API built with:
+This project is a fully local, offline sentiment analysis API built with FastAPI, LangChain, and the Ollama Llama3 model. The entire application is containerized using Docker and requires no paid API keys.
 
-- FastAPI for the web API
-- LangChain for chaining LLM prompts
-- Ollama (Llama 3) as an optional local/hosted LLM backend
+Features:
+
+- Local LLM (Ollama Llama3) — no API cost
+- FastAPI backend with Swagger documentation
+- LangChain Expression Language (LCEL) pipeline
+- Strict JSON output: {“sentiment”: “…”, “explanation”: “…”}
+- Dockerized for deployment
+- Fully private, everything runs on your machine
 
 This is an initial scaffold. Replace and extend the code in `app/` to fit
 your deployment and model configurations.

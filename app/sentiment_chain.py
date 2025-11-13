@@ -1,69 +1,40 @@
-"""Sentiment chain integration using LangChain + Ollama (optional).
+import os
+from langchain_core.prompts import PromptTemplate
+from langchain_core.output_parsers import StrOutputParser
+from langchain_ollama import OllamaLLM
 
-This module attempts to create a LangChain LLM chain using Ollama if
-available. If imports or runtime configuration are missing, it falls
-back to a small heuristic so the API remains usable during local
-development.
-"""
 
-from typing import Dict
+# --- Config ---
+OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "llama3")
+OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
 
-class SentimentChain:
-    def __init__(self):
-        self.use_llm = False
-        try:
-            # Try to import LangChain + Ollama integration. If this fails we
-            # will keep use_llm=False and use the heuristic fallback.
-            from langchain import LLMChain, PromptTemplate  # type: ignore
-            # Ollama provider import; this may vary depending on package
-            # versions. We attempt the common import path and catch errors.
-            try:
-                from langchain.llms import Ollama  # type: ignore
-            except Exception:
-                # Some installations expose an "ollama" module or different path.
-                from ollama import Ollama  # type: ignore
 
-            template = (
-                "Classify the sentiment of the following text as Positive, Neutral, or Negative.\n"
-                "Return only a short label and (optionally) a confidence score.\nText: {text}"
-            )
+# Initialize local Ollama model
+llm = OllamaLLM(
+    model=OLLAMA_MODEL,
+    base_url=OLLAMA_BASE_URL,
+    temperature=0.0,
+)
 
-            prompt = PromptTemplate.from_template(template)
-            # Construct the Ollama LLM with default settings. Users can
-            # configure Ollama via environment variables or local daemon.
-            self.llm = Ollama()
-            self.chain = LLMChain(llm=self.llm, prompt=prompt)
-            self.use_llm = True
-        except Exception:
-            self.use_llm = False
+prompt = PromptTemplate(
+    input_variables=["text"],
+    template=(
+        "Analyze the sentiment of this text and return ONLY JSON.\n\n"
+        "Valid JSON format:\n"
+        "{{\n"
+        "  \"sentiment\": \"positive\" | \"negative\" | \"neutral\",\n"
+        "  \"explanation\": \"short one-sentence explanation\"\n"
+        "}}\n\n"
+        "Text: {text}"
+    )
+)
 
-    def analyze(self, text: str) -> Dict:
-        """Return a dict with keys `sentiment`, `score`, `raw`.
+parser = StrOutputParser()
 
-        If an LLM is available it will be used; otherwise a small
-        heuristic recognizes a few positive/negative tokens.
-        """
-        if self.use_llm:
-            try:
-                raw = self.chain.run(text=text)
-                # Best-effort parsing: if the model returns something like
-                # "Positive (0.93)" we'll return the label in `sentiment`.
-                label = raw.strip().splitlines()[0]
-                return {"sentiment": label, "score": None, "raw": raw}
-            except Exception:
-                # If the remote LLM call fails, fall back to heuristic.
-                pass
+# LCEL (LangChain Expression Language) pipeline
+chain = prompt | llm | parser
 
-        # Heuristic fallback
-        txt = text.lower()
-        positive = ["good", "great", "happy", "love", "excellent", "awesome"]
-        negative = ["bad", "terrible", "hate", "awful", "worst", "horrible"]
 
-        if any(w in txt for w in positive):
-            sentiment = "Positive"
-        elif any(w in txt for w in negative):
-            sentiment = "Negative"
-        else:
-            sentiment = "Neutral"
-
-        return {"sentiment": sentiment, "score": None, "raw": None}
+def analyze_sentiment(text: str) -> str:
+    """Run the LCEL pipeline and return the raw JSON string output."""
+    return chain.invoke({"text": text})

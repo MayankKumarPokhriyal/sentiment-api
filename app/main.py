@@ -1,27 +1,30 @@
 from fastapi import FastAPI
 from pydantic import BaseModel
-from typing import Optional
+import json
 
-from app.sentiment_chain import SentimentChain
+from app.sentiment_chain import analyze_sentiment
 
-app = FastAPI(title="Sentiment API")
 
-class TextIn(BaseModel):
+app = FastAPI(
+    title="Sentiment Analysis API (LangChain + Ollama)",
+    version="1.0"
+)
+
+
+class InputText(BaseModel):
     text: str
 
-class SentimentOut(BaseModel):
-    sentiment: str
-    score: Optional[float] = None
-    raw: Optional[str] = None
 
-chain = SentimentChain()
-
-@app.post("/sentiment", response_model=SentimentOut)
-async def analyze(payload: TextIn):
-    """Simple wrapper endpoint returning sentiment analysis.
-
-    The implementation delegates to `app.sentiment_chain.SentimentChain`.
-    If an LLM is not available the chain will fall back to a heuristic.
+@app.post("/analyze-sentiment")
+def analyze(input_data: InputText):
     """
-    result = chain.analyze(payload.text)
-    return SentimentOut(**result)
+    Call LangChain + Ollama pipeline.
+    Returns structured JSON.
+    """
+    raw_output = analyze_sentiment(input_data.text)
+
+    try:
+        parsed = json.loads(raw_output)
+        return parsed
+    except:
+        return {"error": "Model did not return valid JSON", "raw": raw_output}
