@@ -14,7 +14,7 @@ Features:
 This is an initial scaffold. Replace and extend the code in `app/` to fit
 your deployment and model configurations.
 
-Quick start
+Quick start(Run Locally)
 
 1. Create and activate the venv (already provided in this repo):
 
@@ -30,12 +30,41 @@ Quick start
    uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
    ```
 
-3. POST JSON {"text":"I love this"} to `/sentiment`.
+3. Open Swagger UI:
+
+    http://127.0.0.1:8000/docs
+
+4. Test the API by sending:
+    '''bash
+    POST /analyze-sentiment
+    Body: {"text": "I love this API!"}
+    '''
+
+Running with Docker
+
+1. Build the Docker image:
+    '''bash
+    docker build -t sentiment-api .
+    '''
+
+2. Run the container:
+    '''bash
+    docker run -p 8000:8000 \
+    -e OLLAMA_BASE_URL=http://host.docker.internal:11434 \
+    -e OLLAMA_MODEL=llama3 \
+    sentiment-api
+    '''
+
+3. Open the API:
+
+    http://localhost:8000/docs
 
 Notes
 
-- The `app/sentiment_chain.py` will attempt to use LangChain + Ollama if
-  available; otherwise it falls back to a small heuristic so the API stays
-  usable during development.
-- Configure Ollama (local daemon or host) per your environment and
-  the `langchain-ollama` docs when you want LLM-powered sentiment.
+- The application uses LangChain and the Ollama Llama3 model for local inference.
+- Ensure Ollama is installed and running on your machine:
+'''curl http://localhost:11434/api/tags'''
+- Modify the prompt or pipeline in app/sentiment_chain.py to add custom logic.
+
+⸻
+
