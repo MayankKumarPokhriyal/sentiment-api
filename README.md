@@ -34,25 +34,25 @@ Quick start(Run Locally)
     http://127.0.0.1:8000/docs
 
 4. Test the API by sending:
-    '''bash
+    ```bash
     POST /analyze-sentiment
     Body: {"text": "I love this API!"}
-    '''
+    ```
 
 Running with Docker
 
 1. Build the Docker image:
-    '''bash
+    ```bash
     docker build -t sentiment-api .
-    '''
+    ```
 
 2. Run the container:
-    '''bash
+    ```bash
     docker run -p 8000:8000 \
     -e OLLAMA_BASE_URL=http://host.docker.internal:11434 \
     -e OLLAMA_MODEL=llama3 \
     sentiment-api
-    '''
+    ```
 
 3. Open the API:
     http://localhost:8000/docs
@@ -61,9 +61,9 @@ Notes
 
 - The application uses LangChain and the Ollama Llama3 model for local inference.
 - Ensure Ollama is installed and running on your machine:
-    '''bash
+    ```bash
     curl http://localhost:11434/api/tags
-    '''
+    ```
 - Modify the prompt or pipeline in app/sentiment_chain.py to add custom logic.
 
 ⸻
