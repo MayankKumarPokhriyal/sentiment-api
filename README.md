@@ -31,7 +31,6 @@ Quick start(Run Locally)
    ```
 
 3. Open Swagger UI:
-
     http://127.0.0.1:8000/docs
 
 4. Test the API by sending:
@@ -56,14 +55,15 @@ Running with Docker
     '''
 
 3. Open the API:
-
     http://localhost:8000/docs
 
 Notes
 
 - The application uses LangChain and the Ollama Llama3 model for local inference.
 - Ensure Ollama is installed and running on your machine:
-'''curl http://localhost:11434/api/tags'''
+    '''bash
+    curl http://localhost:11434/api/tags
+    '''
 - Modify the prompt or pipeline in app/sentiment_chain.py to add custom logic.
 
 ⸻
